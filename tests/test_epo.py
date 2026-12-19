@@ -127,10 +127,32 @@ class TestEpoRemote(BaseClientTest):
                 "core.help?foo=bar",
                 "core.help#frag",
                 "core.help;drop",
-                "core help"
+                "core help",
+                "core.help\n"
             ]:
                 with self.assertRaises(ValueError):
                     epo_remote.invoke_command(bad_cmd, params={})
+
+    def test_ipv6_host_bracketed(self):
+        epo_remote = dxleposervice._epo._EpoRemote(
+            host="::1",
+            port=8443,
+            username=TEST_USER,
+            password=TEST_PASSWORD,
+            verify=False
+        )
+        self.assertEqual("https://[::1]:8443/remote", epo_remote._baseurl)
+
+        epo_remote_bracketed = dxleposervice._epo._EpoRemote(
+            host="[2001:db8::1]",
+            port=8443,
+            username=TEST_USER,
+            password=TEST_PASSWORD,
+            verify=False
+        )
+        self.assertEqual(
+            "https://[2001:db8::1]:8443/remote",
+            epo_remote_bracketed._baseurl)
 
     def test_params_not_mutated_and_token_redacted(self):
         with MockServerRunner() as server_list:

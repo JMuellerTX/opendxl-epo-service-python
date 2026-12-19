@@ -15,7 +15,7 @@ from requests.auth import HTTPBasicAuth
 # Configure local logger
 logger = logging.getLogger(__name__)
 
-_COMMAND_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_.]+$")
+_COMMAND_NAME_PATTERN = re.compile(r"\A[A-Za-z0-9_.]+\Z")
 _TOKEN_QUERY_PATTERN = re.compile(r"(orion\.user\.security\.token=)[^&\s'\"\\]+")
 _BASIC_AUTH_URL_PATTERN = re.compile(r"(https?://[^/\s:@]+:)[^/\s@]+(@)")
 
@@ -139,7 +139,10 @@ class _EpoRemote(object):
             'Initializing epoRemote for ePO %s on port %s with user %s',
             host, port, username)
 
-        self._baseurl = 'https://{}:{}/remote'.format(host, port)
+        formatted_host = '[{}]'.format(host) \
+            if isinstance(host, str) and ':' in host and not host.startswith('[') \
+            else host
+        self._baseurl = 'https://{}:{}/remote'.format(formatted_host, port)
         self._auth = HTTPBasicAuth(username, password)
         self._session = requests.Session()
         self._verify = verify
